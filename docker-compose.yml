@@ -1,0 +1,19 @@
+services:
+  web:
+    build: .
+    image: flagbrary:latest
+    restart: unless-stopped
+    expose:
+      - "5000"
+    environment:
+      - BIND_ADDR=0.0.0.0:5000
+      - FLAGBRARY_ROOT=/app
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on:
+      - web
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
